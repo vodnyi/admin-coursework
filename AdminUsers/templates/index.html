@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Администрирование пользователей</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+</head>
+<body class="bg-light">
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <a href="/logout/" class="btn btn-secondary">Выйти</a>
+            <div><strong>{{ who }}</strong></div>
+        </div>
+        <table class="table table-bordered">
+            <thead class="table-secondary">
+                <tr>
+                    {% for field in form %}
+                        {% if field.label != "Пароль" %}
+                            <th>{{ field.label }}</th>
+                        {% endif %}
+                    {% endfor %}
+                    <th>Права пользователя</th>
+                    <th>Группы</th>  <!-- НОВАЯ КОЛОНКА -->
+                    {% if is_add %}
+                        <th>
+                            <button onclick="window.location.href='/create'" class="btn btn-primary">Добавить</button>
+                        </th>
+                    {% endif %}
+                    {% if is_delete %}
+                        <th></th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for user_data in users %}
+                    <tr>
+                        <td>{{ user_data.user.username }}</td>
+                        <td>{{ user_data.user.first_name }}</td>
+                        <td>{{ user_data.user.last_name }}</td>
+                        <td>{{ user_data.user.email }}</td>
+                        <td>
+                            <input type="checkbox" class="form-check-input" {% if user_data.user.is_active %}checked{% endif %} disabled>
+                        </td>
+                        <td>{{ user_data.user.last_login }}</td>
+                        <td>{{ user_data.user.date_joined }}</td>
+                        <td>
+                            <ul class="list-group overflow-auto" style="max-height: 200px;">
+                                {% for perm in user_data.permissions %}
+                                    <li class="list-group-item py-1 px-2">{{ perm }}</li>
+                                {% endfor %}
+                            </ul>
+                        </td>
+                        <td>  <!-- НОВАЯ ЯЧЕЙКА: ГРУППЫ -->
+                            <ul class="list-group">
+                                {% for group in user_data.groups %}
+                                    <li class="list-group-item py-1 px-2">{{ group }}</li>
+                                {% empty %}
+                                    <li class="list-group-item text-muted">—</li>
+                                {% endfor %}
+                            </ul>
+                        </td>
+                        {% if is_update %}
+                            <td>
+                                <button onclick="window.location.href='{% url 'update' user_data.user.id %}'" class="btn btn-warning btn-sm">Изменить</button>
+                            </td>
+                        {% endif %}
+                        {% if is_delete %}
+                            <td>
+                                <button onclick="openModal({{ user_data.user.id }})" class="btn btn-danger btn-sm">Удалить</button>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div id="deleteModal" class="modal fade" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center">
+                    <h5>Вы уверены, что хотите удалить этого пользователя?</h5>
+                    <div class="mt-3">
+                        <button id="confirmDeleteBtn" class="btn btn-danger">Да, удалить</button>
+                        <button onclick="closeModal()" class="btn btn-secondary">Отменить</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        let userIdToDelete = null;
+        function openModal(userId) {
+            userIdToDelete = userId;
+            document.getElementById('deleteModal').classList.add('show');
+            document.getElementById('deleteModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal() {
+            document.getElementById('deleteModal').classList.remove('show');
+            document.getElementById('deleteModal').style.display = 'none';
+            document.body.style.overflow = '';
+        }
+        document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+            if (userIdToDelete !== null) {
+                window.location.href = "/delete/" + userIdToDelete;
+            }
+        });
+        window.addEventListener('click', function(event) {
+            if (event.target === document.getElementById('deleteModal')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Магазин</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+</head>
+<body class="bg-light">
+    <!-- ДОБАВЛЕНО: ссылка на корзину -->
+    {% if user.is_authenticated %}
+        <div class="container mt-3">
+            <a href="{% url 'shop:cart' %}" class="btn btn-info">Корзина</a>
+        </div>
+    {% endif %}
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Интернет-магазин</h2>
+            {% if can_manage %}
+                <a href="{% url 'shop:product_create' %}" class="btn btn-success">Добавить товар</a>
+            {% endif %}
+            {% if user.is_staff %}
+                <a href="{% url 'get' %}" class="btn btn-outline-secondary">Админка</a>
+            {% endif %}
+        </div>
+
+        {% if products %}
+            <div class="row">
+                {% for product in products %}
+                <div class="col-md-4 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ product.name }}</h5>
+                            <p class="card-text">{{ product.description|default:"—" }}</p>
+                            <p class="text-primary fw-bold">{{ product.price }} ₽</p>
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'shop:add_to_cart' product.id %}" class="btn btn-outline-primary btn-sm">В корзину</a>
+                            {% else %}
+                                <button class="btn btn-outline-secondary btn-sm" disabled>Войдите, чтобы добавить</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted">Нет товаров.</p>
+        {% endif %}
+    </div>
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>

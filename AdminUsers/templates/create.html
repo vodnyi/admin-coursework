@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Форма</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+</head>
+<body class="bg-light">
+    <div class="d-flex justify-content-center align-items-center vh-100">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-center mb-4">Заполните форму</h5>
+                    {% if form.errors %}
+                        {% for field in form %}
+                            {% for er in field.errors %}
+                                <div class="alert alert-danger">{{ er }}</div>
+                            {% endfor %}
+                        {% endfor %}
+                        {% for er in form.non_field_errors %}
+                            <div class="alert alert-danger">{{ er }}</div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        {% for field in form %}
+                            {% if field.name == "groups" %}
+                                <div class="mb-3">
+                                    <label class="form-label">{{ field.label }}</label>
+                                    <button type="button" onclick="window.location.href='{% url 'group_list' %}'" class="btn btn-primary btn-sm mb-2">Добавить группу</button>
+                                    <div class="overflow-auto" style="max-height: 200px;">
+                                        {% for choice in field %}
+                                            <div class="form-check">
+                                                {{ choice.tag }}
+                                                <label class="form-check-label" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% elif field.name == "permissions" %}
+                                <div class="mb-3">
+                                    <label class="form-label">{{ field.label }}</label>
+                                    <div class="overflow-auto" style="max-height: 200px;">
+                                        {% for choice in field %}
+                                            <div class="form-check">
+                                                {{ choice.tag }}
+                                                <label class="form-check-label" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="mb-3">
+                                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                                    {{ field }}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-success">Сохранить</button>
+                            <a href="{% url 'get' %}" class="btn btn-secondary">Выйти</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Список групп</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+</head>
+<body class="bg-light">
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary">Список групп</h2>
+        <a href="{% url 'group_create' %}" class="btn btn-primary">Добавить группу</a>
+    </div>
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>Название</th>
+                    <th>Права</th>
+                    <th class="text-center">Действия</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for group in groups %}
+                <tr>
+                    <td class="fw-bold">{{ group.name }}</td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-1">
+                            {% for perm in group.permissions.all %}
+                                <span class="badge bg-secondary">{{ perm.name }}</span>
+                            {% endfor %}
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <div class="btn-group gap-2" role="group">
+                            <a href="{% url 'group_edit' group.id %}" class="btn btn-sm btn-warning">Изменить</a>
+                            <button onclick="openModal({ group.id })" class="btn btn-sm btn-danger">Удалить</button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if not groups %}
+                <tr>
+                    <td colspan="3" class="text-center text-muted">Группы отсутствуют.</td>
+                </tr>
+                {% endif %}
+                </tbody>
+            </table>
+            <a href="{% url 'get' %}" class="btn btn-secondary">Выйти</a>
+        </div>
+    </div>
+</div>
+<div id="deleteModal" class="modal fade" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center">
+                <h5>Вы уверены, что хотите удалить эту группу?</h5>
+                <div class="mt-3">
+                    <button id="confirmDeleteBtn" class="btn btn-danger">Да, удалить</button>
+                    <button onclick="closeModal()" class="btn btn-secondary">Отменить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    let groupIdToDelete = null;
+    function openModal(groupId) {
+        groupIdToDelete = groupId;
+        const modal = document.getElementById('deleteModal');
+        modal.classList.add('show');
+        modal.style.display = 'block';
+        document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+        const modal = document.getElementById('deleteModal');
+        modal.classList.remove('show');
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+    }
+    document.getElementById('confirmDeleteBtn').addEventListener('click', function () {
+        if (groupIdToDelete !== null) {
+            window.location.href = `/groups/${groupIdToDelete}/delete`;
+        }
+    });
+    window.addEventListener('click', function (event) {
+        const modal = document.getElementById('deleteModal');
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+</script>
+
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>
